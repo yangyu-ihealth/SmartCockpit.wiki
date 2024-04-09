@@ -1,4 +1,3 @@
-# SmartCockpit SDK使用说明
 #### 1、添加蓝牙所需权限
 可参考Android官方文档，https://developer.android.com/guide/topics/connectivity/bluetooth/permissions
 
@@ -87,81 +86,7 @@ iHealthDevicesManager.getInstance().connectDevice(mDeviceMac, iHealthDevicesMana
 SmartCockpitControl mSmartCockpitControl = iHealthDevicesManager.getInstance().getSmartCockpitControl(mDeviceMac);
 ```
 
-#### 7、调用相关接口
-
-a. 设置测量模式
-
-```
-//停止测量
-mSmartCockpitControl.setMeasureMode(SmartCockpitProfile.MEASURE_MODE.STOP_MEASURE);
-
-//开始测量除心电外数据
-mSmartCockpitControl.setMeasureMode(SmartCockpitProfile.MEASURE_MODE.AUTO_MEASURE);
-
-//开始测量心电
-mSmartCockpitControl.setMeasureMode(SmartCockpitProfile.MEASURE_MODE.MEASURE_ECG);
-```
-```
-// Return value
-private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
-    @Override
-    public void onDeviceNotify(String mac, String deviceType, String action, String message) {
-        if (SmartCockpitProfile.ACTION_SET_MEASURE_MODE.equals(action)) {
-            try {
-                JSONObject obj = new JSONObject(message);
-                //0:失败， 1:成功
-                int status = obj.getInt(SmartCockpitProfile.STATUS);
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }
-    } 
-}
-```
-
-b.获取当前测量模式
-```
-mSmartCockpitControl.getMeasureMode();
-```
-```
-// Return value
-private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
-    @Override
-    public void onDeviceNotify(String mac, String deviceType, String action, String message) {
-        if (SmartCockpitProfile.ACTION_GET_MEASURE_MODE.equals(action)) {
-            try {
-                JSONObject obj = new JSONObject(message);
-                //0:停止 1:自动 2:心电
-                int measureMode = obj.getInt(SmartCockpitProfile.CURRENT_MEASURE_MODE);
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }
-    } 
-}
-```
-c.获取设备状态
-```
-mSmartCockpitControl.getDeviceStatus();
-```
-```
-// Return value
-private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
-    @Override
-    public void onDeviceNotify(String mac, String deviceType, String action, String message) {
-        if (SmartCockpitProfile.ACTION_GET_DEVICE_STATUS.equals(action)) {
-            try {
-                JSONObject obj = new JSONObject(message);
-                //佩戴状态(0:未佩戴，1佩戴)
-                int wearingStatus = obj.getInt(SmartCockpitProfile.WEARING_STATUS);
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }
-    } 
-}
-```
-#### 8、设备主动上报实时测量数据（除心电）
+#### 7、设备主动上报实时测量数据（除心电）
 ```
 // Return value
 private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
