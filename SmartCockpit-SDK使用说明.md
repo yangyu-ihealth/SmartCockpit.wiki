@@ -16,7 +16,7 @@ Android API 31~34 需要蓝牙和附近设备权限
 <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 ```
 #### 2、初始化SDK
-```
+```java
 public class BaseApplication extends Application {
     
     @Override
