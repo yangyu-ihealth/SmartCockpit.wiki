@@ -122,6 +122,10 @@ private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallb
                 int bodyTemperature = obj.getInt(SmartCockpitProfile.BODY_TEMPERATURE);
                 //HRV
                 int hrv = obj.getInt(SmartCockpitProfile.HRV);
+                //血压高压值
+                int sys = obj.getInt(SmartCockpitProfile.SYS);
+                //血压低压值
+                int dia = obj.getInt(SmartCockpitProfile.DIA);
             } catch (JSONException e) {
                 e.printStackTrace();
             }
