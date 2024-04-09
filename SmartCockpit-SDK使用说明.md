@@ -86,9 +86,26 @@ iHealthDevicesManager.getInstance().connectDevice(mDeviceMac, iHealthDevicesMana
 SmartCockpitControl mSmartCockpitControl = iHealthDevicesManager.getInstance().getSmartCockpitControl(mDeviceMac);
 ```
 
-#### 7、设备主动上报实时测量数据（除心电）
+#### 设备状态上报
 ```
-// Return value
+private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
+    @Override
+    public void onDeviceNotify(String mac, String deviceType, String action, String message) {
+        if (SmartCockpitProfile.ACTION_GET_DEVICE_STATUS.equals(action)) {
+            try {
+                JSONObject obj = new JSONObject(message);
+                //佩戴状态(0:未佩戴，1佩戴)
+                int wearingStatus = obj.getInt(SmartCockpitProfile.WEARING_STATUS);
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+    } 
+}
+```
+
+#### 8、设备主动上报实时测量数据（除心电）
+```
 private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
     @Override
     public void onDeviceNotify(String mac, String deviceType, String action, String message) {
@@ -115,7 +132,6 @@ private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallb
 
 #### 9、设备主动上报实时ECG数据
 ```
-// Return value
 private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
     @Override
     public void onDeviceNotify(String mac, String deviceType, String action, String message) {
