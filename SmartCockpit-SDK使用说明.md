@@ -86,7 +86,7 @@ iHealthDevicesManager.getInstance().connectDevice(mDeviceMac, iHealthDevicesMana
 SmartCockpitControl mSmartCockpitControl = iHealthDevicesManager.getInstance().getSmartCockpitControl(mDeviceMac);
 ```
 
-#### 设备状态上报
+#### 7、设备状态上报
 ```
 private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
     @Override
