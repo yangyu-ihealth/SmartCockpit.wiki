@@ -1,1 +1,197 @@
-Welcome to the SmartCockpit wiki!
+##### 初始化SDK
+```
+public class BaseApplication extends Application {
+    
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        iHealthDevicesManager.getInstance().init(this,  Log.VERBOSE, Log.VERBOSE);
+    }
+}
+```
+
+##### 注册扫连监听回调
+```
+int callbackId = iHealthDevicesManager.getInstance().registerClientCallback(new iHealthDevicesCallback() {
+    
+    @Override
+    public void onScanDevice(String mac, String deviceType, int rssi, Map manufactorData) {
+        
+    }
+
+    @Override
+    public void onDeviceConnectionStateChange(String mac, String deviceType, int status, int errorID, Map manufactorData) { }
+
+    @Override
+    public void onScanError(String reason, long latency) { }
+
+    @Override
+    public void onScanFinish() { }
+
+
+    @Override
+    public void onSDKStatus(int statusId, String statusMessage) { 
+        if (iHealthDevicesManager.SDK_STATUS_BLUETOOTH_DISABLE == statusId) {
+            Log.i("", "Bluetooth service is disable!");
+
+        } else if (iHealthDevicesManager.SDK_STATUS_LOCATION_DISABLE == statusId) {
+            Log.i("", "Location service is disable!");
+
+        } else if (iHealthDevicesManager.SDK_STATUS_BLUETOOTH_PERMISSION == statusId) {
+            Log.i("", "Miss android permission: " + statusMessage);
+
+        } else if (iHealthDevicesManager.SDK_STATUS_LICENSE_EXPIRED == statusId) {
+            Log.i("", "License is not match with application id or is expired!");
+
+        } else if (iHealthDevicesManager.SDK_STATUS_LICENSE_DEVICE_PERMISSION == statusId) {
+            Log.i("", "Need this device permission!");
+
+        } 
+    }
+});
+
+iHealthDevicesManager.getInstance().addCallbackFilterForDeviceType(mClientCallbackId, iHealthDevicesManager.TYPE_SMART_COCKPIT);
+iHealthDevicesManager.getInstance().addCallbackFilterForAddress(int clientCallbackId, String... macs)
+```
+
+##### 蓝牙扫描设备
+```
+iHealthDevicesManager.getInstance().startDiscovery(DiscoveryTypeEnum.SMART_COCKPIT);
+```
+
+##### 蓝牙连接设备
+```
+iHealthDevicesManager.getInstance().connectDevice(mDeviceMac, iHealthDevicesManager.TYPE_SMART_COCKPIT);
+```
+
+##### 获取设备对象
+```
+SmartCockpitControl mSmartCockpitControl = iHealthDevicesManager.getInstance().getSmartCockpitControl(mDeviceMac);
+```
+
+##### 调用相关接口
+
+1. 设置测量模式
+
+```
+//停止测量
+mSmartCockpitControl.setMeasureMode(SmartCockpitProfile.MEASURE_MODE.STOP_MEASURE);
+
+//开始测量除心电外数据
+mSmartCockpitControl.setMeasureMode(SmartCockpitProfile.MEASURE_MODE.AUTO_MEASURE);
+
+//开始测量心电
+mSmartCockpitControl.setMeasureMode(SmartCockpitProfile.MEASURE_MODE.MEASURE_ECG);
+```
+```
+// Return value
+private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
+    @Override
+    public void onDeviceNotify(String mac, String deviceType, String action, String message) {
+        if (SmartCockpitProfile.ACTION_SET_MEASURE_MODE.equals(action)) {
+            try {
+                JSONObject obj = new JSONObject(message);
+                //0:失败， 1:成功
+                int status = obj.getInt(SmartCockpitProfile.STATUS);
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+    } 
+}
+```
+
+2.获取当前测量模式
+```
+mSmartCockpitControl.getMeasureMode();
+```
+```
+// Return value
+private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
+    @Override
+    public void onDeviceNotify(String mac, String deviceType, String action, String message) {
+        if (SmartCockpitProfile.ACTION_GET_MEASURE_MODE.equals(action)) {
+            try {
+                JSONObject obj = new JSONObject(message);
+                //0:停止 1:自动 2:心电
+                int measureMode = obj.getInt(SmartCockpitProfile.CURRENT_MEASURE_MODE);
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+    } 
+}
+```
+3.获取设备状态
+```
+mSmartCockpitControl.getDeviceStatus();
+```
+```
+// Return value
+private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
+    @Override
+    public void onDeviceNotify(String mac, String deviceType, String action, String message) {
+        if (SmartCockpitProfile.ACTION_GET_DEVICE_STATUS.equals(action)) {
+            try {
+                JSONObject obj = new JSONObject(message);
+                //佩戴状态(0:未佩戴，1佩戴)
+                int wearingStatus = obj.getInt(SmartCockpitProfile.WEARING_STATUS);
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+    } 
+}
+```
+##### 设备主动上报实时测量数据（除心电）
+```
+// Return value
+private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
+    @Override
+    public void onDeviceNotify(String mac, String deviceType, String action, String message) {
+        if (SmartCockpitProfile.ACTION_REAL_TIME_DATA.equals(action)) {
+            try {
+                JSONObject obj = new JSONObject(message);
+                //包序号
+                int packageIndex = obj.getInt(SmartCockpitProfile.PACKAGE_INDEX);
+                //心率值(bpm)
+                int heartRate = obj.getInt(SmartCockpitProfile.HEART_RATE);
+                //血氧值(%)
+                int bloodOxygen = obj.getInt(SmartCockpitProfile.BLOOD_OXYGEN);
+                //体温(℃)
+                int bodyTemperature = obj.getInt(SmartCockpitProfile.BODY_TEMPERATURE);
+                //HRV
+                int hrv = obj.getInt(SmartCockpitProfile.HRV);
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+    } 
+};
+```
+
+##### 设备主动上报实时ECG数据
+```
+// Return value
+private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
+    @Override
+    public void onDeviceNotify(String mac, String deviceType, String action, String message) {
+        if (SmartCockpitProfile.ACTION_REAL_TIME_ECG_DATA.equals(action)) {
+            try {
+                JSONObject obj = new JSONObject(message);
+                //包序号
+                int packageIndex = obj.getInt(SmartCockpitProfile.PACKAGE_INDEX);
+                //ECG数据数组
+                JSONArray ecgArray = obj.getJSONArray(SmartCockpitProfile.ECG_DATA_ARRAY);
+                for (int i = 0; i < ecgArray.length(); i++) {
+                    int ecgData = ecgArray.getInt(i);
+                }
+                
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+    } 
+};
+```
+
