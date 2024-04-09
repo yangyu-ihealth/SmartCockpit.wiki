@@ -28,7 +28,7 @@ public class BaseApplication extends Application {
 ```
 
 #### 3、注册扫连监听回调
-```
+```java
 int callbackId = iHealthDevicesManager.getInstance().registerClientCallback(new iHealthDevicesCallback() {
     
     @Override
@@ -72,22 +72,22 @@ iHealthDevicesManager.getInstance().addCallbackFilterForAddress(int clientCallba
 ```
 
 #### 4、蓝牙扫描设备
-```
+```java
 iHealthDevicesManager.getInstance().startDiscovery(DiscoveryTypeEnum.SMART_COCKPIT);
 ```
 
 #### 5、蓝牙连接设备
-```
+```java
 iHealthDevicesManager.getInstance().connectDevice(mDeviceMac, iHealthDevicesManager.TYPE_SMART_COCKPIT);
 ```
 
 #### 6、获取设备对象
-```
+```java
 SmartCockpitControl mSmartCockpitControl = iHealthDevicesManager.getInstance().getSmartCockpitControl(mDeviceMac);
 ```
 
 #### 7、设备状态上报
-```
+```java
 private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
     @Override
     public void onDeviceNotify(String mac, String deviceType, String action, String message) {
@@ -105,7 +105,7 @@ private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallb
 ```
 
 #### 8、设备主动上报实时测量数据（除心电）
-```
+```java
 private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
     @Override
     public void onDeviceNotify(String mac, String deviceType, String action, String message) {
@@ -131,7 +131,7 @@ private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallb
 ```
 
 #### 9、设备主动上报实时ECG数据
-```
+```java
 private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
     @Override
     public void onDeviceNotify(String mac, String deviceType, String action, String message) {
