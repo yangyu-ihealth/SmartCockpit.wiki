@@ -1,4 +1,22 @@
-##### 初始化SDK
+# SmartCockpit SDK使用说明
+#### 1、添加蓝牙所需权限
+可参考Android官方文档，https://developer.android.com/guide/topics/connectivity/bluetooth/permissions
+
+Android API 23~30 需要ACCESS_COARSE_LOCATION 或者 ACCESS_FINE_LOCATION权限
+```
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+```
+Android API 31~34 需要蓝牙和附近设备权限
+```
+<uses-permission
+    android:name="android.permission.BLUETOOTH_SCAN"
+    android:usesPermissionFlags="neverForLocation"
+    tools:targetApi="s" />
+<uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+```
+#### 2、初始化SDK
 ```
 public class BaseApplication extends Application {
     
@@ -10,7 +28,7 @@ public class BaseApplication extends Application {
 }
 ```
 
-##### 注册扫连监听回调
+#### 3、注册扫连监听回调
 ```
 int callbackId = iHealthDevicesManager.getInstance().registerClientCallback(new iHealthDevicesCallback() {
     
@@ -54,24 +72,24 @@ iHealthDevicesManager.getInstance().addCallbackFilterForDeviceType(mClientCallba
 iHealthDevicesManager.getInstance().addCallbackFilterForAddress(int clientCallbackId, String... macs)
 ```
 
-##### 蓝牙扫描设备
+#### 4、蓝牙扫描设备
 ```
 iHealthDevicesManager.getInstance().startDiscovery(DiscoveryTypeEnum.SMART_COCKPIT);
 ```
 
-##### 蓝牙连接设备
+#### 5、蓝牙连接设备
 ```
 iHealthDevicesManager.getInstance().connectDevice(mDeviceMac, iHealthDevicesManager.TYPE_SMART_COCKPIT);
 ```
 
-##### 获取设备对象
+#### 6、获取设备对象
 ```
 SmartCockpitControl mSmartCockpitControl = iHealthDevicesManager.getInstance().getSmartCockpitControl(mDeviceMac);
 ```
 
-##### 调用相关接口
+#### 7、调用相关接口
 
-1. 设置测量模式
+a. 设置测量模式
 
 ```
 //停止测量
@@ -101,7 +119,7 @@ private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallb
 }
 ```
 
-2.获取当前测量模式
+b.获取当前测量模式
 ```
 mSmartCockpitControl.getMeasureMode();
 ```
@@ -122,7 +140,7 @@ private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallb
     } 
 }
 ```
-3.获取设备状态
+c.获取设备状态
 ```
 mSmartCockpitControl.getDeviceStatus();
 ```
@@ -143,7 +161,7 @@ private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallb
     } 
 }
 ```
-##### 设备主动上报实时测量数据（除心电）
+#### 8、设备主动上报实时测量数据（除心电）
 ```
 // Return value
 private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
@@ -170,7 +188,7 @@ private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallb
 };
 ```
 
-##### 设备主动上报实时ECG数据
+#### 9、设备主动上报实时ECG数据
 ```
 // Return value
 private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallback() {
@@ -194,4 +212,3 @@ private iHealthDevicesCallback miHealthDevicesCallback = new iHealthDevicesCallb
     } 
 };
 ```
-
